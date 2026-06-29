@@ -1,0 +1,33 @@
+services:
+  db:
+    image: mysql:latest 
+    container_name: mysql_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: 1234
+      MYSQL_DATABASE: db_pengaduan
+    ports:
+      - "3306:33" 
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: phpmyadmin_ui
+    restart: always
+    depends_on:
+      - db
+    environment:
+      PMA_HOST: db
+      PMA_ARBITRARY: 1
+    ports:
+      - "8080:80"
+
+  php:
+    build: .
+    container_name: php_server
+    restart: always
+    volumes:
+      - ./www:/var/www/html 
+    ports:
+      - "5000:80"
+    depends_on:
+      - db
